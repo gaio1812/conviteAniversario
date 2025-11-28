@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Você está convidado(a)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Cormorant+Garamond:wght@300;400;500;600;700&family=Great+Vibes&family=Tangerine:wght@400;700&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #000000;
+            color: #f5f5f5;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body.fernanda-theme {
+            background: radial-gradient(ellipse at top, rgba(255, 20, 147, 0.2) 0%, rgba(0, 0, 0, 1) 50%);
+            animation: backgroundPulse 8s ease-in-out infinite;
+        }
+
+        @keyframes backgroundPulse {
+            0%, 100% { background: radial-gradient(ellipse at top, rgba(255, 20, 147, 0.2) 0%, rgba(0, 0, 0, 1) 50%); }
+            50% { background: radial-gradient(ellipse at top, rgba(255, 20, 147, 0.3) 0%, rgba(0, 0, 0, 1) 50%); }
+        }
+
+        /* Canvas para efeitos */
+        #effects-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Partículas de fundo */
+        .background-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.8) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: float linear infinite;
+            will-change: transform;
+        }
+
+        .particle.pink {
+            background: radial-gradient(circle, rgba(255, 77, 166, 0.9) 0%, transparent 70%);
+            box-shadow: 0 0 20px rgba(255, 77, 166, 0.6);
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) scale(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) scale(1.2) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Estrelas */
+        .stars-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        .stars-container.show {
+            opacity: 1;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: #fff;
+            border-radius: 50%;
+            animation: twinkle 3s ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.5); }
+        }
+
+        /* Modal */
+        #modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, rgba(20, 20, 20, 0.98) 0%, rgba(0, 0, 0, 0.99) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(20px);
+        }
+
+        #modal.hidden {
+            animation: fadeOut 1s ease forwards;
+            pointer-events: none;
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                visibility: hidden;
+            }
+        }
+
+        .modal-content {
+            background: linear-gradient(145deg, rgba(30, 30, 30, 0.95) 0%, rgba(15, 15, 15, 0.98) 100%);
+            padding: clamp(2rem, 5vw, 3.5rem);
+            border-radius: 30px;
+            box-shadow: 
+                0 40px 120px rgba(212, 175, 55, 0.5),
+                inset 0 2px 0 rgba(255, 255, 255, 0.1),
+                0 0 100px rgba(212, 175, 55, 0.3);
+            text-align: center;
+            max-width: 550px;
+            width: 90%;
+            border: 3px solid rgba(212, 175, 55, 0.4);
+            position: relative;
+            overflow: hidden;
+            animation: modalEntry 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes modalEntry {
+            0% {
+                opacity: 0;
+                transform: scale(0.7) translateY(100px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .modal-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.3), transparent);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { left: -100%; }
+            50%, 100% { left: 100%; }
+        }
+
+        .modal-ornament {
+            font-size: clamp(3rem, 8vw, 4.5rem);
+            margin-bottom: 1rem;
+            animation: ornamentFloat 3s ease-in-out infinite;
+            filter: drop-shadow(0 0 30px rgba(212, 175, 55, 0.8));
+        }
+
+        @keyframes ornamentFloat {
+            0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+            50% { transform: translateY(-15px) rotate(10deg) scale(1.1); }
+        }
+
+        .modal-content h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.8rem, 5vw, 3rem);
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #d4af37 0%, #ffd700 50%, #d4af37 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .modal-content p {
+            font-size: clamp(0.95rem, 2vw, 1.2rem);
+            margin-bottom: 2rem;
+            color: #d0d0d0;
+            line-height: 1.7;
+            font-weight: 300;
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        .input-wrapper {
+            position: relative;
+            margin-bottom: 1rem;
+        }
+
+        .modal-content input {
+            width: 100%;
+            padding: 1.2rem 1.5rem;
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
+            border: 3px solid rgba(212, 175, 55, 0.5);
+            background: rgba(255, 255, 255, 0.03);
+            color: #f5f5f5;
+            border-radius: 15px;
+            outline: none;
+            transition: all 0.4s ease;
+            font-family: 'Cormorant Garamond', serif;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .modal-content input:focus {
+            border-color: #ffd700;
+            background: rgba(255, 255, 255, 0.06);
+            box-shadow: 0 0 40px rgba(212, 175, 55, 0.5);
+            transform: scale(1.02);
+        }
+
+        .modal-content input.error {
+            border-color: #ff4444;
+            background: rgba(255, 68, 68, 0.1);
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .error-message {
+            color: #ff6b6b;
+            font-size: clamp(0.85rem, 2vw, 0.95rem);
+            margin-top: 0.8rem;
+            margin-bottom: 1rem;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            text-align: center;
+            background: rgba(255, 68, 68, 0.1);
+            padding: 0.7rem;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 68, 68, 0.3);
+        }
+
+        .error-message.show {
+            opacity: 1;
+        }
+
+        .modal-content button {
+            padding: clamp(1rem, 2.5vw, 1.3rem) clamp(2rem, 5vw, 3.5rem);
+            font-size: clamp(0.95rem, 2vw, 1.1rem);
+            font-weight: 700;
+            background: linear-gradient(135deg, #d4af37 0%, #ffd700 100%);
+            color: #000;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            font-family: 'Inter', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 15px 50px rgba(212, 175, 55, 0.5);
+            width: 100%;
+        }
+
+        .modal-content button:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 20px 60px rgba(212, 175, 55, 0.7);
+        }
+
+        /* Container Principal */
+        #convite-container {
+            display: none;
+            min-height: 100vh;
+            padding: clamp(1rem, 3vw, 2rem);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        #convite-container.show {
+            display: flex;
+            animation: revealInvite 1.2s ease;
+        }
+
+        @keyframes revealInvite {
+            0% {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Cartão */
+        .convite-card {
+            background: linear-gradient(145deg, rgba(25, 25, 25, 0.95) 0%, rgba(10, 10, 10, 0.98) 100%);
+            padding: clamp(2rem, 5vw, 4.5rem);
+            border-radius: clamp(25px, 4vw, 40px);
+            max-width: 900px;
+            width: 100%;
+            box-shadow: 
+                0 40px 120px rgba(0, 0, 0, 0.9),
+                inset 0 2px 0 rgba(255, 255, 255, 0.1);
+            border: 3px solid rgba(212, 175, 55, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .convite-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.15) 0%, transparent 70%);
+            animation: rotateGlow 20s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes rotateGlow {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .convite-card.fernanda {
+            border: 4px solid rgba(255, 77, 166, 0.8);
+            background: linear-gradient(145deg, rgba(40, 20, 30, 0.98) 0%, rgba(20, 10, 15, 0.99) 100%);
+            box-shadow: 
+                0 50px 150px rgba(255, 77, 166, 0.9),
+                inset 0 3px 0 rgba(255, 192, 203, 0.4),
+                0 0 200px rgba(255, 77, 166, 0.7);
+            animation: cardPulse 4s ease-in-out infinite;
+        }
+
+        @keyframes cardPulse {
+            0%, 100% { 
+                transform: scale(1);
+            }
+            50% { 
+                transform: scale(1.005);
+            }
+        }
+
+        .convite-card.fernanda::before {
+            background: radial-gradient(circle, rgba(255, 77, 166, 0.3) 0%, transparent 70%);
+        }
+
+        /* Header */
+        .convite-header {
+            text-align: center;
+            margin-bottom: clamp(2rem, 4vw, 3.5rem);
+            position: relative;
+            z-index: 2;
+        }
+
+        .convite-ornament-top {
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            margin-bottom: 1rem;
+            animation: ornamentPulse 3s ease-in-out infinite;
+            filter: drop-shadow(0 0 25px rgba(212, 175, 55, 0.9));
+        }
+
+        .convite-header.fernanda .convite-ornament-top {
+            font-size: clamp(3rem, 8vw, 5.5rem);
+            filter: drop-shadow(0 0 40px rgba(255, 77, 166, 1));
+        }
+
+        @keyframes ornamentPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.15); opacity: 0.85; }
+        }
+
+        .convite-header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.5rem, 7vw, 5rem);
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #d4af37 0%, #ffd700 50%, #d4af37 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 900;
+            letter-spacing: 3px;
+            line-height: 1.2;
+        }
+
+        .convite-header.fernanda h1 {
+            font-family: 'Tangerine', cursive;
+            font-size: clamp(3.5rem, 11vw, 8rem);
+            background: linear-gradient(135deg, #ff0080 0%, #ff4da6 25%, #ff69b4 50%, #ff4da6 75%, #ff0080 100%);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmerPink 4s ease-in-out infinite;
+            filter: drop-shadow(0 0 35px rgba(255, 77, 166, 1));
+            font-weight: 700;
+            letter-spacing: 5px;
+        }
+
+        @keyframes shimmerPink {
+            0%, 100% { 
+                background-position: 0% 50%;
+            }
+            50% { 
+                background-position: 100% 50%;
+            }
+        }
+
+        .convite-header .subtitle {
+            font-size: clamp(1.1rem, 3vw, 1.9rem);
+            color: #b0b0b0;
+            font-weight: 400;
+            font-family: 'Cormorant Garamond', serif;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .convite-header.fernanda .subtitle {
+            font-size: clamp(1.4rem, 4vw, 2.8rem);
+            background: linear-gradient(135deg, #ff69b4 0%, #ffc0cb 50%, #ff69b4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 600;
+            letter-spacing: 4px;
+            text-transform: none;
+            font-style: italic;
+            filter: drop-shadow(0 0 20px rgba(255, 105, 180, 0.9));
+        }
+
+        /* Divider */
+        .divider {
+            width: clamp(120px, 30vw, 200px);
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #d4af37, transparent);
+            margin: clamp(1.5rem, 3vw, 2.5rem) auto;
+            position: relative;
+        }
+
+        .divider::before {
+            content: '✦';
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(10, 10, 10, 0.9);
+            padding: 0 10px;
+            color: #d4af37;
+            font-size: clamp(1.2rem, 2.5vw, 1.5rem);
+        }
+
+        .divider.fernanda {
+            width: clamp(150px, 35vw, 280px);
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #ff0080 10%, #ff4da6 50%, #ff0080 90%, transparent);
+            box-shadow: 0 0 30px rgba(255, 77, 166, 0.8);
+        }
+
+        .divider.fernanda::before {
+            color: #ff0080;
+            content: '💗';
+            font-size: clamp(1.8rem, 4vw, 2.8rem);
+            animation: heartBeat 1.5s ease-in-out infinite;
+        }
+
+        @keyframes heartBeat {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            25%, 75% { transform: translate(-50%, -50%) scale(1.3); }
+        }
+
+        /* Coroa */
+        .crown-decoration {
+            text-align: center;
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            margin: clamp(1rem, 2vw, 2rem) 0;
+            animation: crownFloat 3s ease-in-out infinite;
+            filter: drop-shadow(0 0 30px rgba(255, 215, 0, 1));
+            display: none;
+        }
+
+        .crown-decoration.show {
+            display: block;
+        }
+
+        @keyframes crownFloat {
+            0%, 100% { transform: translateY(0) rotate(-3deg); }
+            50% { transform: translateY(-20px) rotate(3deg); }
+        }
+
+        /* Mensagem */
+        .mensagem-personalizada {
+            text-align: center;
+            margin: clamp(2rem, 4vw, 3.5rem) 0;
+            padding: clamp(1.5rem, 4vw, 3rem);
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.1) 0%, rgba(212, 175, 55, 0.04) 100%);
+            border-radius: 20px;
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mensagem-personalizada::before {
+            content: '"';
+            position: absolute;
+            top: -20px;
+            left: 20px;
+            font-size: clamp(5rem, 12vw, 9rem);
+            color: rgba(212, 175, 55, 0.12);
+            font-family: 'Playfair Display', serif;
+        }
+
+        .mensagem-personalizada.fernanda {
+            background: linear-gradient(135deg, rgba(255, 77, 166, 0.25) 0%, rgba(255, 77, 166, 0.12) 100%);
+            border: 3px solid rgba(255, 77, 166, 0.6);
+            box-shadow: 0 20px 80px rgba(255, 77, 166, 0.6);
+        }
+
+        .mensagem-personalizada.fernanda::before {
+            color: rgba(255, 77, 166, 0.25);
+            font-size: clamp(6rem, 15vw, 12rem);
+        }
+
+        .mensagem-personalizada p {
+            font-size: clamp(1.1rem, 3vw, 1.9rem);
+            line-height: 1.9;
+            color: #f5f5f5;
+            font-weight: 400;
+            font-family: 'Cormorant Garamond', serif;
+            position: relative;
+            z-index: 1;
+        }
+
+        .mensagem-personalizada.fernanda p {
+            font-size: clamp(1.3rem, 3.5vw, 2.3rem);
+            font-weight: 600;
+            background: linear-gradient(135deg, #fff 0%, #ffc0cb 30%, #fff 50%, #ff69b4 70%, #fff 100%);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: textShimmer 5s ease-in-out infinite;
+            line-height: 2.1;
+        }
+
+        @keyframes textShimmer {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        /* Detalhes */
+        .detalhes-evento {
+            margin: clamp(2rem, 4vw, 3.5rem) 0;
+            padding: clamp(1.5rem, 3vw, 2.5rem);
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .detalhes-evento.fernanda {
+            background: linear-gradient(135deg, rgba(255, 77, 166, 0.1) 0%, rgba(255, 77, 166, 0.04) 100%);
+            border: 3px solid rgba(255, 77, 166, 0.5);
+        }
+
+        .detalhes-evento .item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.8rem;
+            font-size: clamp(1rem, 2vw, 1.3rem);
+            padding: clamp(1rem, 2.5vw, 1.5rem);
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 15px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .detalhes-evento .item:last-child {
+            margin-bottom: 0;
+        }
+
+        .detalhes-evento .item.clickable {
+            cursor: pointer;
+        }
+
+        .detalhes-evento .item:hover {
+            background: rgba(212, 175, 55, 0.08);
+            transform: translateX(10px);
+            border-color: rgba(212, 175, 55, 0.3);
+        }
+
+        .detalhes-evento.fernanda .item {
+            background: rgba(255, 77, 166, 0.08);
+            border: 2px solid rgba(255, 77, 166, 0.3);
+        }
+
+        .detalhes-evento.fernanda .item:hover {
+            background: rgba(255, 77, 166, 0.15);
+            border-color: rgba(255, 77, 166, 0.6);
+            box-shadow: 0 10px 40px rgba(255, 77, 166, 0.4);
+        }
+
+        .detalhes-evento .icon {
+            width: clamp(50px, 10vw, 70px);
+            height: clamp(50px, 10vw, 70px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #d4af37 0%, #ffd700 100%);
+            border-radius: 50%;
+            margin-right: clamp(1rem, 3vw, 1.8rem);
+            font-size: clamp(1.5rem, 4vw, 2rem);
+            color: #000;
+            flex-shrink: 0;
+            box-shadow: 0 8px 30px rgba(212, 175, 55, 0.5);
+        }
+
+        .detalhes-evento.fernanda .icon {
+            background: linear-gradient(135deg, #ff0080 0%, #ff69b4 100%);
+            box-shadow: 0 10px 40px rgba(255, 77, 166, 0.8);
+            animation: iconPulse 2.5s ease-in-out infinite;
+        }
+
+        @keyframes iconPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .detalhes-evento .info {
+            flex: 1;
+        }
+
+        .detalhes-evento .label {
+            font-size: clamp(0.8rem, 1.8vw, 0.95rem);
+            color: #888;
+            margin-bottom: 0.3rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 700;
+        }
+
+        .detalhes-evento.fernanda .label {
+            color: #ff69b4;
+        }
+
+        .detalhes-evento .value {
+            font-weight: 500;
+            color: #f5f5f5;
+            font-size: clamp(1rem, 2.2vw, 1.25rem);
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        .detalhes-evento .item.clickable .value {
+            text-decoration: underline;
+            text-decoration-style: dotted;
+        }
+
+        .click-hint {
+            font-size: clamp(0.7rem, 1.5vw, 0.8rem);
+            color: #666;
+            margin-top: 0.3rem;
+            font-style: italic;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .detalhes-evento .item.clickable:hover .click-hint {
+            opacity: 1;
+        }
+
+        /* Countdown */
+        .countdown {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: clamp(0.8rem, 2vw, 1.8rem);
+            margin: clamp(2rem, 4vw, 3.5rem) 0;
+        }
+
+        .countdown-item {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 100%);
+            padding: clamp(1.2rem, 3vw, 2rem) clamp(0.8rem, 2vw, 1.5rem);
+            border-radius: 20px;
+            text-align: center;
+            border: 2px solid rgba(212, 175, 55, 0.4);
+            transition: all 0.4s ease;
+        }
+
+        .countdown-item:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 50px rgba(212, 175, 55, 0.4);
+        }
+
+        .countdown-item.fernanda {
+            border: 3px solid rgba(255, 77, 166, 0.7);
+            box-shadow: 0 10px 40px rgba(255, 77, 166, 0.4);
+            background: linear-gradient(145deg, rgba(255, 77, 166, 0.1) 0%, rgba(255, 77, 166, 0.04) 100%);
+        }
+
+        .countdown-item.fernanda:hover {
+            box-shadow: 0 20px 70px rgba(255, 77, 166, 0.8);
+        }
+
+        .countdown-item .number {
+            font-size: clamp(2rem, 6vw, 4rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, #d4af37 0%, #ffd700 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: block;
+            font-family: 'Playfair Display', serif;
+            margin-bottom: 0.5rem;
+            filter: drop-shadow(0 0 20px rgba(212, 175, 55, 0.6));
+        }
+
+        .countdown-item.fernanda .number {
+            font-size: clamp(2.5rem, 7vw, 5rem);
+            background: linear-gradient(135deg, #ff0080 0%, #ff4da6 50%, #ff0080 100%);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 0 30px rgba(255, 77, 166, 1));
+            animation: numberPulse 2.5s ease-in-out infinite;
+        }
+
+        @keyframes numberPulse {
+            0%, 100% { 
+                background-position: 0% 50%;
+                transform: scale(1);
+            }
+            50% { 
+                background-position: 100% 50%;
+                transform: scale(1.05);
+            }
+        }
+
+        .countdown-item .label {
+            font-size: clamp(0.75rem, 1.8vw, 0.95rem);
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 700;
+        }
+
+        .countdown-item.fernanda .label {
+            color: #ff69b4;
+            font-weight: 900;
+        }
+
+        /* Botão */
+        .btn-confirmar {
+            display: block;
+            width: 100%;
+            padding: clamp(1.3rem, 3vw, 2rem);
+            font-size: clamp(1rem, 2.5vw, 1.4rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, #d4af37 0%, #ffd700 100%);
+            color: #000;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            font-family: 'Inter', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: clamp(2px, 0.5vw, 4px);
+            margin-top: clamp(2rem, 4vw, 3.5rem);
+            text-decoration: none;
+            text-align: center;
+            box-shadow: 0 20px 70px rgba(212, 175, 55, 0.6);
+            border: 3px solid rgba(212, 175, 55, 0.5);
+        }
+
+        .btn-confirmar:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 25px 80px rgba(212, 175, 55, 0.8);
+        }
+
+        .btn-confirmar.fernanda {
+            font-size: clamp(1.1rem, 3vw, 1.8rem);
+            background: linear-gradient(135deg, #ff0080 0%, #ff4da6 25%, #ff69b4 50%, #ff4da6 75%, #ff0080 100%);
+            background-size: 300% 300%;
+            animation: buttonPulse 3s ease-in-out infinite;
+            box-shadow: 
+                0 25px 90px rgba(255, 77, 166, 1),
+                0 0 150px rgba(255, 77, 166, 0.8);
+            border: 4px solid rgba(255, 77, 166, 0.9);
+        }
+
+        .btn-confirmar.fernanda:hover {
+            box-shadow: 
+                0 30px 110px rgba(255, 77, 166, 1),
+                0 0 200px rgba(255, 77, 166, 1);
+            transform: translateY(-8px) scale(1.03);
+        }
+
+        @keyframes buttonPulse {
+            0%, 100% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        /* Mensagem especial */
+        .special-message {
+            text-align: center;
+            margin-top: clamp(1.5rem, 3vw, 2.5rem);
+            padding: clamp(1.2rem, 3vw, 2rem);
+            background: linear-gradient(135deg, rgba(255, 77, 166, 0.15) 0%, rgba(255, 105, 180, 0.1) 100%);
+            border-radius: 20px;
+            border: 3px solid rgba(255, 77, 166, 0.5);
+            display: none;
+            animation: fadeInUp 1.5s ease;
+            box-shadow: 0 15px 60px rgba(255, 77, 166, 0.4);
+        }
+
+        .special-message.show {
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            0% {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .special-message p {
+            font-size: clamp(1.1rem, 2.8vw, 1.8rem);
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            background: linear-gradient(135deg, #ffc0cb 0%, #ff69b4 50%, #ffc0cb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.9;
+            font-weight: 700;
+        }
+
+        /* Responsividade Mobile */
+        @media (max-width: 768px) {
+            .countdown {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1rem;
+            }
+
+            .detalhes-evento .item {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .detalhes-evento .icon {
+                margin-right: 0;
+                margin-bottom: 0.8rem;
+            }
+
+            .mensagem-personalizada::before {
+                font-size: 4rem;
+                top: -10px;
+                left: 10px;
+            }
+
+            .mensagem-personalizada.fernanda::before {
+                font-size: 5rem;
+            }
+
+            .modal-content {
+                padding: 2rem 1.5rem;
+            }
+
+            .convite-card {
+                padding: 2rem 1.2rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .convite-header h1 {
+                word-break: break-word;
+            }
+
+            .countdown-item {
+                padding: 1rem 0.6rem;
+            }
+
+            .detalhes-evento {
+                padding: 1.2rem;
+            }
+
+            .mensagem-personalizada {
+                padding: 1.5rem 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Canvas para efeitos -->
+    <canvas id="effects-canvas"></canvas>
+
+    <!-- Partículas de Fundo -->
+    <div class="background-particles" id="particles"></div>
+
+    <!-- Container de estrelas -->
+    <div class="stars-container" id="stars-container"></div>
+
+    <!-- Modal de Entrada -->
+    <div id="modal">
+        <div class="modal-content">
+            <div class="modal-ornament">✧･ﾟ: *✧･ﾟ:*</div>
+            <h2>Convite</h2>
+            <p>digite seu primeiro nome:</p>
+            <div class="input-wrapper">
+                <input type="text" id="nome-input" placeholder="Digite seu nome" autocomplete="off">
+            </div>
+            <div class="error-message" id="error-message"></div>
+            <button onclick="revelarConvite()">✨ Revelar Meu Convite ✨</button>
+        </div>
+    </div>
+
+    <!-- Container do Convite -->
+    <div id="convite-container">
+        <div class="convite-card" id="convite-card">
+            <div class="convite-header" id="convite-header">
+                <div class="convite-ornament-top">✧</div>
+                <h1 id="header-title">Você está Convidado(a) Para meu Aniversário</h1>
+                <p class="subtitle" id="header-subtitle">Uma celebração simples, mas com carinho</p>
+            </div>
+
+            <div class="divider" id="divider"></div>
+
+            <div class="crown-decoration" id="crown-decoration">👑</div>
+
+            <div class="mensagem-personalizada" id="mensagem-personalizada">
+                <p id="mensagem-texto"></p>
+            </div>
+
+            <div class="detalhes-evento" id="detalhes-evento">
+                <div class="item">
+                    <div class="icon">📅</div>
+                    <div class="info">
+                        <div class="label">Data</div>
+                        <div class="value">20 de Dezembro de 2025</div>
+                    </div>
+                </div>
+                <div class="item">
+                    <div class="icon">🕐</div>
+                    <div class="info">
+                        <div class="label">Horário</div>
+                        <div class="value">19:30 horas</div>
+                    </div>
+                </div>
+                <div class="item clickable" onclick="abrirLocalizacao()">
+                    <div class="icon">📍</div>
+                    <div class="info">
+                        <div class="label">Local</div>
+                        <div class="value">Clique para ver a localização</div>
+                        <div class="click-hint">🗺️ Abrir no Google Maps</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="countdown">
+                <div class="countdown-item" id="dias-item">
+                    <span class="number" id="dias">00</span>
+                    <span class="label">Dias</span>
+                </div>
+                <div class="countdown-item" id="horas-item">
+                    <span class="number" id="horas">00</span>
+                    <span class="label">Horas</span>
+                </div>
+                <div class="countdown-item" id="minutos-item">
+                    <span class="number" id="minutos">00</span>
+                    <span class="label">Minutos</span>
+                </div>
+                <div class="countdown-item" id="segundos-item">
+                    <span class="number" id="segundos">00</span>
+                    <span class="label">Segundos</span>
+                </div>
+            </div>
+
+            <a href="#" class="btn-confirmar" id="btn-confirmar" target="_blank">
+                Confirmar Presença
+            </a>
+
+            <div class="special-message" id="special-message">
+                <p>espero você neste dia tão especial. Te amo muito!!!!!!! 💕</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const eventDate = new Date('2025-12-20T19:30:00').getTime();
+        
+        // CONFIGURE AQUI A LOCALIZAÇÃO DO GOOGLE MAPS
+        const googleMapsLink = 'https://maps.app.goo.gl/gTJbHbqWpYLDeNhM8';
+
+        let canvas, ctx;
+        let particles = [];
+        let animationId;
+        let isFernandaMode = false;
+
+        function abrirLocalizacao() {
+            if (googleMapsLink === 'https://maps.app.goo.gl/gTJbHbqWpYLDeNhM8') {
+            
+            }
+            window.open(googleMapsLink, '_blank');
+        }
+
+        function initCanvas() {
+            canvas = document.getElementById('effects-canvas');
+            ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            window.addEventListener('resize', () => {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            });
+        }
+
+        class Particle {
+            constructor(type) {
+                this.x = Math.random() * canvas.width;
+                this.y = -50;
+                this.size = Math.random() * 15 + 10;
+                this.speedY = Math.random() * 2 + 1;
+                this.speedX = Math.random() * 2 - 1;
+                this.rotation = Math.random() * 360;
+                this.rotationSpeed = Math.random() * 4 - 2;
+                this.opacity = 0;
+                this.type = type;
+                this.color = this.getColor();
+            }
+
+            getColor() {
+                const colors = ['rgba(255, 20, 147, ', 'rgba(255, 77, 166, ', 'rgba(255, 105, 180, ', 'rgba(255, 192, 203, '];
+                return colors[Math.floor(Math.random() * colors.length)];
+            }
+
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+                this.rotation += this.rotationSpeed;
+
+                if (this.y < 100) {
+                    this.opacity = Math.min(this.opacity + 0.02, 0.8);
+                } else if (this.y > canvas.height - 100) {
+                    this.opacity = Math.max(this.opacity - 0.02, 0);
+                }
+
+                return this.y < canvas.height + 50 && this.opacity > 0;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate((this.rotation * Math.PI) / 180);
+                ctx.globalAlpha = this.opacity;
+
+                if (this.type === 'heart') {
+                    this.drawHeart();
+                } else if (this.type === 'petal') {
+                    this.drawPetal();
+                } else {
+                    this.drawSparkle();
+                }
+
+                ctx.restore();
+            }
+
+            drawHeart() {
+                const size = this.size;
+                ctx.fillStyle = this.color + this.opacity + ')';
+                ctx.beginPath();
+                ctx.moveTo(0, size / 4);
+                ctx.bezierCurveTo(-size / 2, -size / 4, -size, size / 8, 0, size);
+                ctx.bezierCurveTo(size, size / 8, size / 2, -size / 4, 0, size / 4);
+                ctx.fill();
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = this.color + '1)';
+            }
+
+            drawPetal() {
+                const size = this.size * 0.7;
+                ctx.fillStyle = this.color + this.opacity + ')';
+                ctx.beginPath();
+                ctx.ellipse(0, 0, size / 2, size, 45 * Math.PI / 180, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = this.color + '0.8)';
+            }
+
+            drawSparkle() {
+                const size = this.size * 0.3;
+                ctx.fillStyle = 'rgba(255, 255, 255, ' + this.opacity + ')';
+                ctx.beginPath();
+                for (let i = 0; i < 4; i++) {
+                    const angle = (i * Math.PI) / 2;
+                    const x = Math.cos(angle) * size;
+                    const y = Math.sin(angle) * size;
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.closePath();
+                ctx.fill();
+                ctx.shadowBlur = 20;
+                ctx.shadowColor = 'rgba(255, 255, 255, 1)';
+            }
+        }
+
+        function animateCanvas() {
+            if (!isFernandaMode) return;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (particles.length < 50 && Math.random() < 0.12) {
+                const types = ['heart', 'heart', 'petal', 'sparkle'];
+                particles.push(new Particle(types[Math.floor(Math.random() * types.length)]));
+            }
+
+            particles = particles.filter(particle => {
+                const alive = particle.update();
+                if (alive) particle.draw();
+                return alive;
+            });
+
+            animationId = requestAnimationFrame(animateCanvas);
+        }
+
+        function startFernandaEffects() {
+            isFernandaMode = true;
+            animateCanvas();
+        }
+
+        function createBackgroundParticles() {
+            const container = document.getElementById('particles');
+            const particleCount = 30;
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                const size = Math.random() * 4 + 2;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDuration = (Math.random() * 12 + 15) + 's';
+                particle.style.animationDelay = Math.random() * 5 + 's';
+                
+                container.appendChild(particle);
+            }
+        }
+
+        function createStars() {
+            const container = document.getElementById('stars-container');
+            const starCount = 70;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.classList.add('star');
+                const size = Math.random() * 2 + 1;
+                star.style.width = size + 'px';
+                star.style.height = size + 'px';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                container.appendChild(star);
+            }
+            
+            setTimeout(() => container.classList.add('show'), 500);
+        }
+
+        function revelarConvite() {
+            const nomeInput = document.getElementById('nome-input');
+            const errorMessage = document.getElementById('error-message');
+            const nome = nomeInput.value.trim();
+            
+            errorMessage.classList.remove('show');
+            nomeInput.classList.remove('error');
+            
+            if (nome === '') {
+                mostrarErro('Por favor, digite seu nome para continuar.');
+                return;
+            }
+            
+            const apenasLetras = /^[a-zA-ZÀ-ÿ\s]+$/;
+            if (!apenasLetras.test(nome)) {
+                mostrarErro('Por favor, digite apenas letras (sem números ou caracteres especiais).');
+                return;
+            }
+            
+            if (nome.length < 2) {
+                mostrarErro('Por favor, digite um nome válido.');
+                return;
+            }
+
+            const primeiroNome = nome.split(' ')[0];
+            const isFernanda = primeiroNome.toLowerCase() === 'fernanda';
+
+            document.getElementById('modal').classList.add('hidden');
+            
+            setTimeout(() => {
+                document.getElementById('convite-container').classList.add('show');
+            }, 500);
+
+            if (isFernanda) {
+                personalizarParaFernanda(primeiroNome);
+            } else {
+                personalizarPadrao(primeiroNome);
+            }
+
+            iniciarCountdown();
+            createBackgroundParticles();
+        }
+
+        function mostrarErro(mensagem) {
+            const errorMessage = document.getElementById('error-message');
+            const nomeInput = document.getElementById('nome-input');
+            
+            errorMessage.textContent = mensagem;
+            errorMessage.classList.add('show');
+            nomeInput.classList.add('error');
+            
+            setTimeout(() => {
+                errorMessage.classList.remove('show');
+                nomeInput.classList.remove('error');
+            }, 4000);
+        }
+
+        function personalizarParaFernanda(nome) {
+            document.body.classList.add('fernanda-theme');
+            
+            const card = document.getElementById('convite-card');
+            const header = document.getElementById('convite-header');
+            const mensagem = document.getElementById('mensagem-personalizada');
+            const detalhes = document.getElementById('detalhes-evento');
+            const btn = document.getElementById('btn-confirmar');
+            const divider = document.getElementById('divider');
+            const specialMessage = document.getElementById('special-message');
+            const crownDecoration = document.getElementById('crown-decoration');
+            
+            card.classList.add('fernanda');
+            header.classList.add('fernanda');
+            mensagem.classList.add('fernanda');
+            detalhes.classList.add('fernanda');
+            btn.classList.add('fernanda');
+            divider.classList.add('fernanda');
+
+            document.getElementById('header-title').textContent = nome;
+            document.getElementById('header-subtitle').textContent = 'A Pessoa mais especial e importante desse mundo';
+            header.querySelector('.convite-ornament-top').textContent = '🌹';
+
+            setTimeout(() => crownDecoration.classList.add('show'), 800);
+
+            document.getElementById('mensagem-texto').innerHTML = 
+                `Meu amor, você é muito especial para mim. Sua presença é extremamente importante. Este dia só será completo com você. Sua companhia é o maior presente que posso receber 💞💞💞`;
+            
+            btn.innerHTML = '✨ CONFIRMAR MINHA PRESENÇA💗 ✨';
+            btn.href = 'https://forms.cloud.microsoft/r/dAv3iz52Gy';
+
+            setTimeout(() => specialMessage.classList.add('show'), 1200);
+
+            document.querySelectorAll('.countdown-item').forEach(item => item.classList.add('fernanda'));
+            document.querySelectorAll('.particle').forEach(p => p.classList.add('pink'));
+
+            createStars();
+            startFernandaEffects();
+        }
+
+        function personalizarPadrao(nome) {
+            document.getElementById('mensagem-texto').innerHTML = 
+                `Rafael: "${nome}, sua presença é muito importante para mim!!"`;
+            
+            document.getElementById('btn-confirmar').href = 'https://forms.cloud.microsoft/r/dAv3iz52Gy';
+        }
+
+        function iniciarCountdown() {
+            function atualizarCountdown() {
+                const agora = new Date().getTime();
+                const diferenca = eventDate - agora;
+
+                if (diferenca < 0) {
+                    ['dias', 'horas', 'minutos', 'segundos'].forEach(id => {
+                        document.getElementById(id).textContent = '00';
+                    });
+                    return;
+                }
+
+                const dias = Math.floor(diferenca / (1000 * 60 * 60 * 24));
+                const horas = Math.floor((diferenca % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutos = Math.floor((diferenca % (1000 * 60 * 60)) / (1000 * 60));
+                const segundos = Math.floor((diferenca % (1000 * 60)) / 1000);
+
+                document.getElementById('dias').textContent = String(dias).padStart(2, '0');
+                document.getElementById('horas').textContent = String(horas).padStart(2, '0');
+                document.getElementById('minutos').textContent = String(minutos).padStart(2, '0');
+                document.getElementById('segundos').textContent = String(segundos).padStart(2, '0');
+            }
+
+            atualizarCountdown();
+            setInterval(atualizarCountdown, 1000);
+        }
+
+        document.getElementById('nome-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') revelarConvite();
+        });
+
+        document.getElementById('nome-input').addEventListener('input', function(e) {
+            const apenasLetras = /^[a-zA-ZÀ-ÿ\s]*$/;
+            if (!apenasLetras.test(e.target.value)) {
+                e.target.value = e.target.value.replace(/[^a-zA-ZÀ-ÿ\s]/g, '');
+                e.target.classList.add('error');
+                setTimeout(() => e.target.classList.remove('error'), 300);
+            }
+        });
+
+        window.addEventListener('load', () => {
+            initCanvas();
+            document.getElementById('nome-input').focus();
+        });
+    </script>
+</body>
+</html>
